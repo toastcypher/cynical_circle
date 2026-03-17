@@ -23,8 +23,8 @@ def cc_api(base_api: BaseApiClient) -> CynicalCircleClient:
 
 @pytest.fixture
 def auth_cc_api(base_api: BaseApiClient, cc_api: CynicalCircleClient) -> CynicalCircleClient:
-    creds = valid_login_credentials()
-    response = cc_api.login(creds["email"], creds["password"])
+    payload = valid_login_credentials()
+    response = cc_api.login_with_payload(payload)
     data = response.json()
     token = data.get("access_token")
     if not isinstance(token, str) or not token:
@@ -106,4 +106,3 @@ def comment_factory(auth_cc_api: CynicalCircleClient, post_factory):
     for post_id, comment_id in created:
         if post_id and comment_id:
             auth_cc_api.delete_comment(post_id, comment_id)
-

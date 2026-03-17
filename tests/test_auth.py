@@ -2,34 +2,38 @@ import pytest
 
 from asserts.auth_asserts import AuthAsserts
 from asserts.response_asserts import ResponseAsserts
-from asserts.user_asserts import UserAsserts
-from data import invalid_login_wrong_password, valid_login_credentials
+from data import (
+    invalid_login_wrong_password,
+    login_payload_missing_field,
+    valid_login_credentials,
+)
 
 
 @pytest.mark.auth
 def test_tc001_success_login(cc_api):
-    creds = valid_login_credentials()
-    response = cc_api.login(creds["email"], creds["password"])
+    payload = valid_login_credentials()
+    response = cc_api.login_with_payload(payload)
     AuthAsserts.assert_login_success(response)
 
 
 @pytest.mark.auth
 @pytest.mark.parametrize(
-    "payload",
+    "missing_field",
     [
-        {"password": "P@ssw0rd!"},  # нет email
-        {"email": "user@example.com"},  # нет password
+        "email",
+        "password",
     ],
 )
-def test_tc002_login_missing_required_field(base_api, payload):
-    response = base_api.request("POST", "/auth/login", json=payload)
+def test_tc002_login_missing_required_field(cc_api, missing_field):
+    payload = login_payload_missing_field(missing_field)
+    response = cc_api.login_with_payload(payload)
     AuthAsserts.assert_login_validation_error(response)
 
 
 @pytest.mark.auth
 def test_tc004_login_with_invalid_credentials(cc_api):
-    creds = invalid_login_wrong_password()
-    response = cc_api.login(creds["email"], creds["password"])
+    payload = invalid_login_wrong_password()
+    response = cc_api.login_with_payload(payload)
     AuthAsserts.assert_unauthorized(response)
 
 
@@ -68,8 +72,8 @@ def test_tc010_refresh_without_token(cc_api):
 
 
 @pytest.mark.auth
-def test_tc011_refresh_with_invalid_token(base_api, cc_api):
-    base_api.set_token("invalid-token")
+def test_tc011_refresh_with_invalid_token(cc_api):
+    cc_api.api.set_token("invalid-token")
     response = cc_api.refresh_token()
     AuthAsserts.assert_unauthorized(response)
 
@@ -84,4 +88,3 @@ def test_tc013_get_current_user(auth_cc_api):
 def test_tc014_get_me_without_token(cc_api):
     response = cc_api.get_me()
     AuthAsserts.assert_unauthorized(response)
-

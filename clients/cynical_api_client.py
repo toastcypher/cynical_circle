@@ -8,6 +8,14 @@ class CynicalCircleClient:
         # api: BaseApiClient
         self.api = api
 
+    def _store_access_token_if_present(self, response: requests.Response) -> requests.Response:
+        if response.ok:
+            body = self._safe_json(response)
+            token = body.get("access_token")
+            if isinstance(token, str) and token:
+                self.api.set_token(token)
+        return response
+
     @staticmethod
     def _validate_uuid(value: str, field_name: str) -> None:
         if not isinstance(value, str):
@@ -42,6 +50,13 @@ class CynicalCircleClient:
         return self.api.request("GET", "/stats/")
 
 
+    def login_with_payload(self, payload: Dict[str, Any]) -> requests.Response:
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be dict")
+
+        response = self.api.request("POST", "/auth/login", json=payload)
+        return self._store_access_token_if_present(response)
+
     def login(self, email: str, password: str) -> requests.Response:
         if not isinstance(email, str):
             raise TypeError("email must be str")
@@ -49,15 +64,7 @@ class CynicalCircleClient:
             raise TypeError("password must be str")
 
         payload: Dict[str, Any] = {"email": email, "password": password}
-        response = self.api.request("POST", "/auth/login", json=payload)
-
-        if response.ok:
-            body = self._safe_json(response)
-            token = body.get("access_token")
-            if isinstance(token, str) and token:
-                self.api.set_token(token)
-
-        return response
+        return self.login_with_payload(payload)
 
     def logout(self) -> requests.Response:
         return self.api.request("POST", "/auth/logout")
@@ -67,12 +74,7 @@ class CynicalCircleClient:
 
     def refresh_token(self) -> requests.Response:
         response = self.api.request("POST", "/auth/refresh")
-        if response.ok:
-            body = self._safe_json(response)
-            token = body.get("access_token")
-            if isinstance(token, str) and token:
-                self.api.set_token(token)
-        return response
+        return self._store_access_token_if_present(response)
 
 
     def create_user(self, username: str, email: str, password: str) -> requests.Response:
