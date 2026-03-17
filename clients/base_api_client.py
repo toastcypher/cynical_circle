@@ -1,4 +1,4 @@
-from typing import Optional, Callable, Dict, Any
+from typing import Optional, Dict, Any
 import time
 import logging
 
@@ -27,10 +27,7 @@ class BaseApiClient:
 
         self.base_url = base_url.rstrip("/")
 
-        # Текущий access token (Bearer)
         self._token: Optional[str] = None
-        # Провайдер токена: функция, которая умеет получить/обновить токен
-        self._token_provider: Optional[Callable[[], str]] = None
 
         self.timeout = timeout
         self.retries = retries
@@ -41,11 +38,6 @@ class BaseApiClient:
         if not isinstance(token, str) or not token:
             raise ValueError("token must be a non-empty string")
         self._token = token
-
-    def set_token_provider(self, provider: Callable[[], str]) -> None:
-        if not callable(provider):
-            raise TypeError("provider must be callable")
-        self._token_provider = provider
 
 
     @staticmethod
@@ -125,7 +117,6 @@ class BaseApiClient:
             json: Optional[Dict[str, Any]] = None,
             headers: Optional[Dict[str, str]] = None,
     ) -> requests.Response:
-        # Валидация входных аргументов
         if not isinstance(method, str) or not method.strip():
             raise TypeError("method must be a non-empty string")
         if not isinstance(path, str) or not path.startswith("/"):
@@ -166,39 +157,6 @@ class BaseApiClient:
             try:
                 response = _do_request()
 
-                # Если получили 401/403 и есть провайдер токена — пробуем перелогиниться один раз
-                if response.status_code in (401, 403) and self._token_provider:
-                    logger.warning(
-                        "AUTH FAILED. Re-auth and retry once.%s",
-                        self._format_exchange(
-                            method,
-                            url,
-                            params=params,
-                            json=json,
-                            headers=merged_headers,
-                            response=response,
-                        ),
-                    )
-                    new_token = self._token_provider()
-                    self.set_token(new_token)
-                    merged_headers["Authorization"] = f"Bearer {self._token}"
-                    response = _do_request()
-
-                    if response.status_code >= 400:
-                        logger.warning(
-                            "REQUEST FAILED AFTER RE-AUTH.%s",
-                            self._format_exchange(
-                                method,
-                                url,
-                                params=params,
-                                json=json,
-                                headers=merged_headers,
-                                response=response,
-                            ),
-                        )
-                    return response
-
-                # 5xx → ретраи
                 if response.status_code >= 500 and attempt < attempts:
                     logger.warning(
                         "5xx RETRY attempt %s/%s.%s",
