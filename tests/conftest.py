@@ -1,8 +1,7 @@
 import pytest
 
 from config import BASE_URL
-from clients.base_api_client import BaseApiClient
-from clients.cynical_api_client import CynicalCircleClient
+from clients import BaseApiClient, CynicalCircleClient
 from data import (
     valid_login_credentials,
     valid_user_payload,

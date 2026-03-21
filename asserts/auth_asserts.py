@@ -1,6 +1,6 @@
 from typing import Any, Dict
 import requests
-from asserts.response_asserts import ResponseAsserts
+from .response_asserts import ResponseAsserts
 
 
 class AuthAsserts:

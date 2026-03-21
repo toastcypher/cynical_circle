@@ -37,3 +37,9 @@ def eq_post_content_values() -> Dict[str, Any]:
         "invalid_none": None,
     }
 
+
+def post_reaction_values() -> Dict[str, str]:
+    return {
+        "valid": "cringe",
+        "invalid": "definitely_not_a_real_reaction",
+    }

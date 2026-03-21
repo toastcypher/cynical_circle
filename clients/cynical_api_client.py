@@ -5,7 +5,6 @@ import requests
 
 class CynicalCircleClient:
     def __init__(self, api):
-        # api: BaseApiClient
         self.api = api
 
     def _store_access_token_if_present(self, response: requests.Response) -> requests.Response:
@@ -90,6 +89,11 @@ class CynicalCircleClient:
             "email": email,
             "password": password,
         }
+        return self.create_user_with_payload(payload)
+
+    def create_user_with_payload(self, payload: Dict[str, Any]) -> requests.Response:
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be dict")
         return self.api.request("POST", "/users/", json=payload)
 
     def read_users(self, skip: int = 0, limit: int = 100) -> requests.Response:
@@ -136,6 +140,11 @@ class CynicalCircleClient:
         if owner_id is not None:
             payload["owner_id"] = owner_id
 
+        return self.create_post_with_payload(payload)
+
+    def create_post_with_payload(self, payload: Dict[str, Any]) -> requests.Response:
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be dict")
         return self.api.request("POST", "/posts/", json=payload)
 
     def read_posts(self, skip: int = 0, limit: int = 100) -> requests.Response:
@@ -178,6 +187,16 @@ class CynicalCircleClient:
         if owner_id is not None:
             payload["owner_id"] = owner_id
 
+        return self.create_comment_with_payload(post_id, payload)
+
+    def create_comment_with_payload(
+            self,
+            post_id: str,
+            payload: Dict[str, Any],
+    ) -> requests.Response:
+        self._validate_uuid(post_id, "post_id")
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be dict")
         return self.api.request("POST", f"/posts/{post_id}/comments/", json=payload)
 
     def get_comments_for_post(

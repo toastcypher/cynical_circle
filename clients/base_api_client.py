@@ -59,7 +59,6 @@ class BaseApiClient:
         if payload is None:
             return None
         masked = dict(payload)
-        # Типичные "секретные" поля
         for key in ("password", "token", "access_token", "refresh_token"):
             if key in masked and isinstance(masked[key], str):
                 masked[key] = "***"

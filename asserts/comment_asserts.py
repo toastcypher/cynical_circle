@@ -1,5 +1,5 @@
 from typing import Any, Dict, List
-from asserts.response_asserts import ResponseAsserts
+from .response_asserts import ResponseAsserts
 
 class CommentAsserts:
     @staticmethod

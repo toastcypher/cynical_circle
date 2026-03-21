@@ -27,3 +27,9 @@ def eq_email_values() -> Dict[str, Any]:
         "invalid_none": None,
     }
 
+
+def user_status_values() -> Dict[str, str]:
+    return {
+        "valid": "running_on_caffeine",
+        "invalid": "definitely_not_a_real_status",
+    }
