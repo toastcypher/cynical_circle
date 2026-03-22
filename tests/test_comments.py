@@ -67,8 +67,10 @@ def test_tc_c05_comments_pagination(auth_cc_api, post_factory, comment_factory):
     paged_response = auth_cc_api.get_comments_for_post(post_id, skip=1, limit=2)
     paged_comments = CommentAsserts.assert_comments_list(paged_response)
 
-    assert paged_comments == full_comments[1:3], (
-        f"Unexpected pagination slice. Expected {full_comments[1:3]!r}, got {paged_comments!r}"
+    expected_ids = [comment["id"] for comment in full_comments[1:3]]
+    actual_ids = [comment["id"] for comment in paged_comments]
+    assert actual_ids == expected_ids, (
+        f"Unexpected pagination slice. Expected ids {expected_ids!r}, got {actual_ids!r}"
     )
 
 

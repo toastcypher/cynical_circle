@@ -1,17 +1,12 @@
 import pytest
 
 from asserts import AuthAsserts, ResponseAsserts
-from data import (
-    invalid_login_wrong_password,
-    login_payload_missing_field,
-    valid_login_credentials,
-)
+from data import invalid_login_wrong_password, login_payload_missing_field
 
 
 @pytest.mark.auth
-def test_tc_a01_success_login(cc_api):
-    payload = valid_login_credentials()
-    response = cc_api.login_with_payload(payload)
+def test_tc_a01_success_login(cc_api, registered_user_credentials):
+    response = cc_api.login_with_payload(registered_user_credentials)
     AuthAsserts.assert_login_success(response)
 
 
@@ -30,8 +25,9 @@ def test_tc_a02_login_missing_required_field(cc_api, missing_field):
 
 
 @pytest.mark.auth
-def test_tc_a04_login_with_invalid_credentials(cc_api):
-    payload = invalid_login_wrong_password()
+def test_tc_a04_login_with_invalid_credentials(cc_api, registered_user_credentials):
+    payload = dict(registered_user_credentials)
+    payload["password"] = invalid_login_wrong_password()["password"]
     response = cc_api.login_with_payload(payload)
     AuthAsserts.assert_unauthorized(response)
 

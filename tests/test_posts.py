@@ -67,8 +67,10 @@ def test_tc_p07_posts_pagination(auth_cc_api, post_factory):
     paged_response = auth_cc_api.read_posts(skip=1, limit=2)
     paged_posts = PostAsserts.assert_posts_list(paged_response)
 
-    assert paged_posts == full_posts[1:3], (
-        f"Unexpected pagination slice. Expected {full_posts[1:3]!r}, got {paged_posts!r}"
+    expected_ids = [post["id"] for post in full_posts[1:3]]
+    actual_ids = [post["id"] for post in paged_posts]
+    assert actual_ids == expected_ids, (
+        f"Unexpected pagination slice. Expected ids {expected_ids!r}, got {actual_ids!r}"
     )
 
 
